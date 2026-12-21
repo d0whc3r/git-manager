@@ -3,6 +3,8 @@ name: build
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 # One run of this workflow at a time. Cancelling is not an option: the version job
@@ -17,13 +19,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10.1.0
+      - uses: astral-sh/setup-uv@v10.4.2
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run pytest
 
   version:
     needs: test
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions: { contents: write }
     outputs:
@@ -36,7 +39,7 @@ jobs:
       # and __init__.py, writes CHANGELOG.md, then commits, tags and opens the GitHub release.
       # The rules live in [tool.semantic_release] in pyproject.toml.
       - id: release
-        uses: python-semantic-release/python-semantic-release@v10.6.2
+        uses: python-semantic-release/python-semantic-release@v10.7.0
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
 
@@ -55,7 +58,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           ref: ${{ needs.version.outputs.tag }}
-      - uses: astral-sh/setup-uv@v10.1.0
+      - uses: astral-sh/setup-uv@v10.4.2
       - name: Build the wheel to embed
         run: uv build --wheel
       # Everything the cross-build downloads or compiles that does not change between
