@@ -2,6 +2,14 @@
 
 <!-- version list -->
 
+## v0.1.2 (2026-12-23)
+
+### Bug Fixes
+
+- Link liblzma statically so the Linux release binary builds
+  ([`554ee5d`](https://github.com/d0whc3r/git-manager/commit/554ee5d96fea58af20c21ad9f62fccfd79e4b6c9))
+
+
 ## v0.1.1 (2026-12-23)
 
 ### Bug Fixes
