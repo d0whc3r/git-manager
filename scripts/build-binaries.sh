@@ -24,6 +24,9 @@ export PYAPP_DISTRIBUTION_EMBED=1
 # Put the launcher's own path in $PYAPP instead of a bare "1", which is how
 # `git-manager --upgrade` knows which file to replace.
 export PYAPP_PASS_LOCATION=1
+# Compile liblzma from source. Otherwise the Linux build links the runner's copy when it is
+# 5.8 or newer, and that copy needs a newer glibc than the one Zig targets.
+export LZMA_API_STATIC=1
 
 curl -fsSL "https://github.com/ofek/pyapp/releases/download/v$PYAPP_VERSION/source.tar.gz" \
   -o pyapp.tar.gz
