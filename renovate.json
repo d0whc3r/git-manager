@@ -3,5 +3,6 @@
   "extends": [
     "config:recommended",
     ":semanticCommitTypeAll(chore)"
-  ]
+  ],
+  "minimumReleaseAge": "3 days"
 }
