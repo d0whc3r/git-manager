@@ -7,7 +7,8 @@
 Prebuilt, self-contained, no Python needed.
 
 On Linux and macOS, one command picks the right file, drops it on your `PATH`, makes it
-executable and clears the macOS quarantine flag:
+executable and clears the macOS quarantine flag. It checks the download against the
+`SHA256SUMS.txt` of the release, and installs nothing when they do not match:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/d0whc3r/git-manager/main/install.sh | sh

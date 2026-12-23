@@ -35,7 +35,9 @@ if [ "$os" = linux ] && [ "$arch" = arm64 ]; then
 fi
 
 asset="git-manager-$os-$arch"
-url="https://github.com/$REPO/releases/latest/download/$asset"
+base_url="https://github.com/$REPO/releases/latest/download"
+url="$base_url/$asset"
+sums_url="$base_url/SHA256SUMS.txt"
 
 mkdir -p "$BIN_DIR"
 # Download beside the target so the final move is atomic: a failed download can
@@ -46,6 +48,30 @@ trap 'rm -f "$tmp"' EXIT INT TERM
 echo "Downloading $asset..."
 if ! curl -fsSL "$url" -o "$tmp"; then
   echo "install: download failed: $url" >&2
+  exit 1
+fi
+
+# Nothing is installed unless its checksum matches the one published with the release.
+if ! sums="$(curl -fsSL "$sums_url")"; then
+  echo "install: download failed: $sums_url" >&2
+  exit 1
+fi
+expected="$(printf '%s\n' "$sums" | awk -v name="$asset" '$2 == name { print $1 }')"
+if [ -z "$expected" ]; then
+  echo "install: no checksum for $asset in SHA256SUMS.txt" >&2
+  exit 1
+fi
+
+if command -v sha256sum >/dev/null 2>&1; then
+  actual="$(sha256sum "$tmp" | awk '{ print $1 }')"
+elif command -v shasum >/dev/null 2>&1; then
+  actual="$(shasum -a 256 "$tmp" | awk '{ print $1 }')"
+else
+  echo "install: sha256sum or shasum is required to verify the download" >&2
+  exit 1
+fi
+if [ "$actual" != "$expected" ]; then
+  echo "install: checksum mismatch for $asset (expected $expected, got $actual)" >&2
   exit 1
 fi
 

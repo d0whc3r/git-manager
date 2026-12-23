@@ -39,8 +39,8 @@ Releases are automatic. Push to `main` and `.github/workflows/build.yml` reads t
 When there is something to release the pipeline writes the new version into
 `pyproject.toml` and `src/git_manager/__init__.py`, commits it as
 `chore(release): X.Y.Z [skip ci]`, tags `vX.Y.Z`, builds on four runners (Linux x86_64,
-Windows x86_64, macOS arm64, macOS x86_64), and attaches the four binaries to a GitHub
-release. Do not bump the version by hand — the pipeline owns it.
+Windows x86_64, macOS arm64, macOS x86_64), and attaches the four binaries and their
+`SHA256SUMS.txt` to a GitHub release. Do not bump the version by hand — the pipeline owns it.
 
 `[skip ci]` on the release commit is what stops the push from re-triggering the workflow.
 

@@ -14,6 +14,8 @@ cd "$(dirname "$0")/.."
 
 # v0.29.0 is pinned so a PyApp release cannot change what we ship without a commit.
 : "${PYAPP_VERSION:=0.29.0}"
+# SHA-256 of that release's source.tar.gz. Change both together.
+: "${PYAPP_SHA256:=0533004baf6d1d46ef15abad02e98881ec92291c024182a36b57931c8d66df5f}"
 export PYAPP_PROJECT_NAME=git-manager
 export PYAPP_EXEC_MODULE=git_manager
 export PYAPP_PYTHON_VERSION=3.12
@@ -25,6 +27,7 @@ export PYAPP_PASS_LOCATION=1
 
 curl -fsSL "https://github.com/ofek/pyapp/releases/download/v$PYAPP_VERSION/source.tar.gz" \
   -o pyapp.tar.gz
+echo "$PYAPP_SHA256  pyapp.tar.gz" | sha256sum -c -
 mkdir -p pyapp && tar -xzf pyapp.tar.gz -C pyapp --strip-components=1
 # PyApp only accepts an embedded wheel as a path relative to its own directory.
 cp dist/*.whl pyapp/

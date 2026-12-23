@@ -89,4 +89,7 @@ jobs:
       - name: Attach the binaries
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release upload "${{ needs.version.outputs.tag }}" dist/git-manager-*
+        # install.sh refuses a binary that SHA256SUMS.txt does not list.
+        run: |
+          (cd dist && sha256sum git-manager-* > SHA256SUMS.txt)
+          gh release upload "${{ needs.version.outputs.tag }}" dist/git-manager-* dist/SHA256SUMS.txt
